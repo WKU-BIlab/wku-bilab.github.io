@@ -46,26 +46,31 @@ for (const f of figures) {
 // "/research#your-slug" once you set up the taxonomy in content.config.ts).
 const themes = [
   {
-    title: "Research area one",
+    title: "Integrative Multi-omics",
     href: "/research",
-    body: "A sentence describing this line of work and the questions it asks.",
+    image: "/multi-omics.jpg",
+    body: "Integration of transcriptomic, proteomic, and metabolomic data to understand complex biological systems.",
   },
   {
-    title: "Research area two",
+    title: "Artificial Intelligence & Machine Learning",
     href: "/research",
-    body: "A sentence describing this line of work and the questions it asks.",
+    image: "/artificial-intelligence.jpg",
+    body: "AI-driven pattern recognition, feature selection, and predictive modeling for biomedical research.",
   },
   {
-    title: "Research area three",
+    title: "Biomedical Big Data Analytics",
     href: "/research",
-    body: "A sentence describing this line of work and the questions it asks.",
+    image: "/big-data.jpg",
+    body: "Computational and statistical analysis of large-scale biological and clinical datasets.",
   },
   {
-    title: "Methods & open tools",
+    title: "Biomarker Discovery & Precision Medicine",
     href: "/research",
-    body: "Shared resources, datasets, and reproducible pipelines from the lab.",
+    image: "/precision-medicine.jpg",
+    body: "Identification of molecular biomarkers for disease diagnosis, prognosis, and personalized medicine.",
   },
 ];
+
 ---
 
 <BaseLayout>
@@ -159,26 +164,49 @@ const themes = [
     )
   }
 
+
   <!-- Research themes -->
   <section class="container-page py-16">
     <div class="mb-3 h-0.5 w-10 rounded-full bg-accent-500"></div>
     <h2 class="mb-8 font-serif text-2xl text-slate-900">Research areas</h2>
+
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {
         themes.map((t) => (
           <a
             href={t.href}
-            class="group rounded-xl border border-slate-200 p-6 transition-colors hover:border-primary-300 hover:bg-primary-50/40"
+            class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg"
           >
-            <h3 class="font-serif text-xl text-slate-900 group-hover:text-primary-700">
-              {t.title}
-            </h3>
-            <p class="mt-2 text-sm text-slate-600">{t.body}</p>
+            <div class="overflow-hidden bg-slate-50">
+              <img
+                src={t.image}
+                alt={t.title}
+                width="1200"
+                height="675"
+                loading="lazy"
+                class="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="font-serif text-xl text-slate-900 group-hover:text-primary-700">
+                {t.title}
+              </h3>
+
+              <p class="mt-3 flex-1 text-sm leading-relaxed text-slate-600">
+                {t.body}
+              </p>
+
+              <span class="mt-5 text-sm font-medium text-primary-700">
+                Explore research &rarr;
+              </span>
+            </div>
           </a>
         ))
       }
     </div>
   </section>
+
 
   <!-- Recent featured publications -->
   {
