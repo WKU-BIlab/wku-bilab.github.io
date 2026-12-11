@@ -225,12 +225,6 @@ export function publicationsForPerson(
   );
 }
 
-/** Publications authored by a person, newest-first (best-effort name match). */
-export function publicationsForPerson(person: Person, pubs: Publication[]) {
-  const pk = personKey(person.data.name);
-  return pubs.filter((p) => p.data.authors.some((a) => authorIsPerson(a, pk)));
-}
-
 // Everyone profiled is treated as a "mentee" for the publication badges EXCEPT
 // the people listed here (typically the PI and senior faculty/collaborators).
 // Use each person's slug = their markdown filename without ".md".
