@@ -51,6 +51,22 @@ const publications = defineCollection({
     title: z.string(),
     authors: z.array(z.string()),
     year: z.number(),
+        publicationDate: z.string().regex(/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/).optional(),
+
+    labAuthors: z.object({
+      "yunju-jo": z.number().int().positive().optional(),
+      "junhyeon-park": z.number().int().positive().optional(),
+    }).optional(),
+
+    authorRoles: z.object({
+      yunjuJo: z.string().optional(),
+      junhyeonPark: z.string().optional(),
+      yunjuJoCorresponding: z.string().optional(),
+      junhyeonParkCorresponding: z.string().optional(),
+    }).optional(),
+
+    authorListIncomplete: z.boolean().default(false),
+    publicationScope: z.string().optional(),
     journal: z.string().optional(),
     doi: z.string().optional(),
     pmid: z.string().optional(),
