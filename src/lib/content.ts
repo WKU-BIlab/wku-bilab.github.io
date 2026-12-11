@@ -101,8 +101,13 @@ export async function getGroupedPeople() {
 /** Publications newest-first. */
 export async function getPublications() {
   const pubs = await getCollection("publications");
-  return pubs.sort(
-    (a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title),
+
+  return pubs.sort((a, b) =>
+    b.data.year - a.data.year ||
+    (b.data.publicationDate ?? String(b.data.year)).localeCompare(
+      a.data.publicationDate ?? String(a.data.year)
+    ) ||
+    a.data.title.localeCompare(b.data.title)
   );
 }
 
@@ -146,29 +151,78 @@ export async function getFiguresByPaper() {
 const normAlpha = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[^a-z]/g, "");
 
+
 export interface PersonKey {
   initial: string;
   last: string;
+  full: string;
 }
 
 export function personKey(name: string): PersonKey {
-  const base = name.split(",")[0].trim(); // drop trailing credentials
+  const base = name.split(",")[0].trim();
   const toks = base.split(/\s+/);
+
   return {
-    initial: (normAlpha(toks[0])[0] || ""),
+    initial: normAlpha(toks[0] || "")[0] || "",
     last: normAlpha(toks[toks.length - 1] || ""),
+    full: normAlpha(base),
   };
 }
 
-/** Does a CV-style author string ("Miller GN", "Ortega-Marquez J") name this person? */
-export function authorIsPerson(author: string, pk: PersonKey): boolean {
-  if (!pk.last) return false;
-  const m = author.trim().match(/^(.*?)\s+([A-Za-z]{1,4})$/);
-  const wholeLast = normAlpha(m ? m[1] : author);
-  const initials = m ? m[2].toLowerCase() : "";
-  const lastOk = wholeLast.includes(pk.last);
-  const initialOk = !pk.initial || !initials || initials[0] === pk.initial;
-  return lastOk && initialOk;
+export function authorIsPerson(
+  author: string,
+  pk: PersonKey
+): boolean {
+  return Boolean(pk.full) &&
+    normAlpha(author) === pk.full;
+}
+
+// Verified publications of Junhyeon Park
+const PARK_DOIS = new Map<string, number>([
+  ["10.1002/adfm.79275", 6],
+  ["10.1016/j.mtbio.2026.103218", 5],
+  ["10.1111/acel.70577", 4],
+  ["10.3803/enm.2025.2656", 4],
+  ["10.1002/jcsm.70300", 8],
+]);
+
+// Match lab members using verified author positions.
+export function labMemberAt(
+  p: Publication,
+  index: number
+): "yunju-jo" | "junhyeon-park" | undefined {
+  const positions = p.data.labAuthors;
+  const author = normAlpha(p.data.authors[index] ?? "");
+  const position = index + 1;
+
+  if (
+    positions?.["yunju-jo"] === position &&
+    author === "yunjujo"
+  ) {
+    return "yunju-jo";
+  }
+
+  if (
+    positions?.["junhyeon-park"] === position &&
+    author === "junhyeonpark" &&
+    PARK_DOIS.get((p.data.doi ?? "").toLowerCase()) === position
+  ) {
+    return "junhyeon-park";
+  }
+
+  return undefined;
+}
+
+// Return only verified publications for each lab member.
+export function publicationsForPerson(
+  person: Person,
+  pubs: Publication[]
+) {
+  return pubs.filter((p) =>
+    p.data.authors.some(
+      (_, i) => labMemberAt(p, i) === person.id
+    )
+  );
 }
 
 /** Publications authored by a person, newest-first (best-effort name match). */
@@ -181,7 +235,7 @@ export function publicationsForPerson(person: Person, pubs: Publication[]) {
 // the people listed here (typically the PI and senior faculty/collaborators).
 // Use each person's slug = their markdown filename without ".md".
 // ⚙️  CUSTOMIZE: list your PI (and any senior faculty) here.
-export const NON_MENTEE_SLUGS = new Set(["jane-doe"]);
+export const NON_MENTEE_SLUGS = new Set(["yunju-jo"]);
 
 /** Build an `isMentee(authorString)` predicate from the people collection. */
 export function menteeMatcher(people: Person[]) {
