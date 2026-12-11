@@ -32,29 +32,29 @@ export interface SiteConfig {
 }
 
 export const site: SiteConfig = {
-  name: "Example Laboratory",
-  shortName: "Example Lab",
-  pi: "Jane Doe, PhD",
-  institution: "Your Institution",
-  university: "Your University",
+  name: "Bioinformatics Laboratory",
+  shortName: "BI Lab",
+  pi: "Yunju Jo",
+  institution: "College of Medicine",
+  university: "Wonkwang University",
   // Your production URL (used for canonical links + sitemap). Set your domain.
-  url: "https://example.com",
+  url: "https://wku-bilab.github.io",
   description:
-    "One or two sentences describing what your lab studies and why it matters. " +
-    "This shows as the homepage lead and the default meta description.",
-  email: "lab@example.edu",
-  phone: "000-000-0000",
+    "We integrate multi-omics, bioinformatics, artificial intelligence, and biomedical big data analytics " +
+    "to understand complex biological systems, discover novel biomarkers, and advance precision medicine.",
+  email: "yunjujo1029@wku.ac.kr",
+  phone: "010-4119-0839",
   address: [
-    "Example Laboratory",
-    "Your Department",
-    "123 University Way",
-    "City, ST 00000",
+    "Bioinformatics Laboratory",
+    "College of Medicine",
+    "Wonkwang University",
+    "Iksan, Republic of Korea",
   ],
-  mapQuery: "123 University Way, City, ST 00000",
+  mapQuery: "Wonkwang University College of Medicine, Iksan, South Korea",
   social: {
-    scholar: "https://scholar.google.com/citations?user=XXXXXXXX&hl=en",
-    // twitter: "https://twitter.com/yourhandle",
-    // github: "https://github.com/yourorg",
+    // scholar: "",
+    // twitter: "",
+    github: "https://github.com/WKU-BIlab",
   },
   nav: [
     { label: "People", href: "/people" },
