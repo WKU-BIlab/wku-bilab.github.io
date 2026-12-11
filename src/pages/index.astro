@@ -18,10 +18,25 @@ const people = await getCollection("people");
 const pubs = await getPublications();
 // Featured = mentee-led or PI first/senior (>=2019), prioritized mentee-led
 // first then most recent.
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../components/BaseLayout.astro";
+import { site } from "../data/site";
+import {
+  getConfirmedFigures,
+  getPublications,
+} from "../lib/content";
+import PubList from "../components/PubList.astro";
+import labPhoto from "../assets/gallery/sample-1.jpg";
+
+const figures = await getConfirmedFigures();
+const pubs = await getPublications();
+
+// Display the five most recent publications.
 const recent = pubs
-  .filter(featuredMatcher(people))
-  .sort(featuredSorter(people))
+  .filter((p) => !p.id.startsWith("sample-"))
   .slice(0, 5);
+
 
 // "From our work" strip: the most-prominent (lowest-order) figure from each of
 // the top three papers, so the strip showcases range rather than repeating one
