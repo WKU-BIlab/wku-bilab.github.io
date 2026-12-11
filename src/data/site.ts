@@ -35,7 +35,7 @@ export const site: SiteConfig = {
   name: "Bioinformatics Laboratory",
   shortName: "BI Lab",
   pi: "Yunju Jo",
-  institution: "College of Medicine",
+  institution: "School of Medicine",
   university: "Wonkwang University",
   // Your production URL (used for canonical links + sitemap). Set your domain.
   url: "https://wku-bilab.github.io",
@@ -46,7 +46,7 @@ export const site: SiteConfig = {
   phone: "010-4119-0839",
   address: [
     "Bioinformatics Laboratory",
-    "College of Medicine",
+    "School of Medicine",
     "Wonkwang University",
     "Iksan, Republic of Korea",
   ],
