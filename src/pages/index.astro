@@ -7,7 +7,7 @@ import {
   getPublications,
 } from "../lib/content";
 import PubList from "../components/PubList.astro";
-import labPhoto from "../assets/gallery/sample-1.jpg";
+import labPhoto from "../assets/gallery/stsc-dinner.jpg";
 
 const figures = await getConfirmedFigures();
 const pubs = await getPublications();
@@ -238,11 +238,10 @@ const themes = [
         <div>
           <div class="mb-3 h-0.5 w-10 rounded-full bg-accent-500"></div>
           <h2 class="font-serif text-2xl text-slate-900">Life in the lab</h2>
-          <p class="mt-4 max-w-prose text-slate-600">
-            Science is a team sport. Beyond the bench, we celebrate milestones,
-            travel to conferences, and get out together. Add your own photos in
-            <code>src/content/gallery/</code>.
-          </p>
+<p class="mt-4 max-w-prose text-slate-600">
+  Explore our research activities, academic presentations,
+  lab gatherings, and memorable moments beyond the bench.
+</p>
           <a
             href="/lab-life"
             class="group mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary-700 transition-colors hover:text-accent-600"
