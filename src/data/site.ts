@@ -34,6 +34,7 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   name: "Bioinformatics Laboratory",
   shortName: "BI Lab",
+  pi: "",
   institution: "School of Medicine",
   university: "Wonkwang University",
   // Your production URL (used for canonical links + sitemap). Set your domain.
@@ -42,6 +43,7 @@ export const site: SiteConfig = {
     "We integrate multi-omics, bioinformatics, artificial intelligence, and biomedical big data analytics " +
     "to understand complex biological systems, discover novel biomarkers, and advance precision medicine.",
   email: "yunjujo1029@wku.ac.kr",
+  phone: "",
   address: [
     "Bioinformatics Laboratory",
     "School of Medicine",
