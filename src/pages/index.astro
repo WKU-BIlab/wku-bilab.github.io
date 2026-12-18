@@ -3,13 +3,11 @@ import { Image } from "astro:assets";
 import BaseLayout from "../components/BaseLayout.astro";
 import { site } from "../data/site";
 import {
-  getConfirmedFigures,
   getPublications,
 } from "../lib/content";
 import PubList from "../components/PubList.astro";
 import labPhoto from "../assets/gallery/stsc-dinner.jpg";
 
-const figures = await getConfirmedFigures();
 const pubs = await getPublications();
 
 // Display the five most recent publications.
@@ -17,49 +15,61 @@ const recent = pubs
   .filter((p) => !p.id.startsWith("sample-"))
   .slice(0, 5);
 
-// "From our work" strip: the most-prominent (lowest-order) figure from each of
-// the top three papers, so the strip showcases range rather than repeating one
-// article. Each figure carries its paper's title + journal as the caption.
-const pubById = new Map(pubs.map((p) => [p.id, p]));
-type StripItem = {
-  figure: (typeof figures)[number];
-  paper: (typeof pubs)[number] | undefined;
-};
-const strip: StripItem[] = [];
-const seenPapers = new Set<string>();
-for (const f of figures) {
-  const pid = f.data.paper.id;
-  if (seenPapers.has(pid)) continue;
-  seenPapers.add(pid);
-  strip.push({ figure: f, paper: pubById.get(pid) });
-  if (strip.length === 3) break;
-}
+// Decorative, synthetic data. No patient or study measurements.
+const artwork = (() => {
+  let seed=237;
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
+  const {sin,cos,PI}=Math;
+  const colors=['#52edd2','#42c1ff','#a89afa','#ffae86','#fb81ae','#c3f5a9'];
+  const xy=(x=0,y=0)=>x.toFixed(1)+' '+y.toFixed(1);
+  const polar=(a=0,r=0)=>xy(305+r*cos(a),245+r*sin(a));
+  let svg='';
+  const path=(d='',color='',w=1,a=1)=>{svg+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" opacity="'+a+'"/>'};
+  const dot=(x=0,y=0,c='',r=1,a=1)=>{svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+c+'" opacity="'+a.toFixed(2)+'"/>'};
+  const arc=(a=0,b=0,r=0,c='',w=1,o=1)=>path('M'+polar(a,r)+'A'+r+' '+r+' 0 0 1 '+polar(b,r),c,w,o);
+  for(let i=0;i<16;i++){
+    const a=i*PI/8,b=a+PI/8-.023,c=colors[(i*5+2)%6];
+    arc(a,b,191,c,8);
+    arc(a,b,138,c,3);
+    for(let j=0;j<22;j++){
+      const t=a+j*(b-a)/22;
+      path('M'+polar(t,201)+'L'+polar(t,j%5===0?211:204),'#b0e1ff',.9,.65);
+      path('M'+polar(t,182)+'L'+polar(t,179-Math.round(rnd()*19)),c,1.9,.78);
+      dot(305+151*cos(t),245+151*sin(t),rnd()>.6?c:'#74b7e8',1.35,.78);
+    }
+    for(let k=0;k<3;k++){
+      const t=a+.32*rnd(),u=t+1.1+rnd()*4;
+      for(let j=0;j<5;j++){
+        const v=t+j*.012,z=u+j*.011;
+        path('M'+polar(v,134)+'C'+polar(v,46)+' '+polar(z,46)+' '+polar(z,134),c,.84,.39);
+      }
+    }
+  }
+  return svg;
+})();
 
-// Homepage "Research areas" cards. Replace these with your lab's themes; each
-// `href` can deep-link into the Research page's grouped sections (e.g.
-// "/research#your-slug" once you set up the taxonomy in content.config.ts).
 const themes = [
   {
     title: "Integrative Multi-omics",
-    href: "/research",
+    href: "/research#multi-omics",
     image: "/multi-omics.jpg",
     body: "Integration of transcriptomic, proteomic, and metabolomic data to understand complex biological systems.",
   },
   {
     title: "Artificial Intelligence & Machine Learning",
-    href: "/research",
+    href: "/research#ai",
     image: "/artificial-intelligence.jpg",
     body: "AI-driven pattern recognition, feature selection, and predictive modeling for biomedical research.",
   },
   {
     title: "Biomedical Big Data Analytics",
-    href: "/research",
+    href: "/research#big-data",
     image: "/big-data.jpg",
     body: "Computational and statistical analysis of large-scale biological and clinical datasets.",
   },
   {
     title: "Biomarker Discovery & Precision Medicine",
-    href: "/research",
+    href: "/research#biomarkers",
     image: "/precision-medicine.jpg",
     body: "Identification of molecular biomarkers for disease diagnosis, prognosis, and personalized medicine.",
   },
@@ -68,96 +78,20 @@ const themes = [
 ---
 
 <BaseLayout>
-  <!-- Hero -->
-  <section class="bg-gradient-to-b from-primary-50 to-white">
-    <div class="container-page py-16 sm:py-20">
-      <div class="mx-auto max-w-3xl text-center">
-        <p class="text-sm font-semibold tracking-wide text-accent-600 uppercase">
-          {site.university} {site.institution}
-        </p>
-        <h1
-          class="mt-4 text-4xl leading-tight font-semibold text-slate-900 sm:text-5xl"
-        >
-          {site.name}
-        </h1>
-        <p class="mx-auto mt-6 max-w-2xl text-lg text-slate-600">{site.description}</p>
-        <div class="mt-8 flex flex-wrap justify-center gap-3">
-          <a
-            href="/research"
-            class="rounded-md bg-primary-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-800"
-            >Explore our research</a
-          >
-          <a
-            href="/people"
-            class="rounded-md border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-            >Meet the team</a
-          >
+  <section class="bi-hero" aria-labelledby="bi-name">
+    <div class="container-page bi-inner">
+      <div class="bi-copy">
+        <p class="bi-school">{site.university} {site.institution}</p>
+        <h1 id="bi-name">{site.name}</h1>
+        <p class="bi-description">{site.description}</p>
+        <div class="bi-links">
+          <a href="/research">Explore our research <span aria-hidden="true">→</span></a>
+          <a href="/people">Meet the team</a>
         </div>
       </div>
-      {/* Want a custom illustrated hero? src/components/PipelineHero.astro is a
-          worked example (the Cohen Lab's bedside-to-bedside pipeline). Drop it in
-          here, or ask Claude to generate an SVG hero motif for your own field. */}
+      <svg class="bi-art" viewBox="0 0 610 490" aria-hidden="true" focusable="false" set:html={artwork}></svg>
     </div>
   </section>
-
-  <!-- Featured figures strip -->
-  {
-    strip.length > 0 && (
-      <section class="border-y border-slate-200 bg-slate-50">
-        <div class="container-page py-14">
-          <div class="mb-7 flex items-end justify-between gap-4">
-            <div>
-              <div class="mb-3 h-0.5 w-10 rounded-full bg-accent-500" />
-              <h2 class="font-serif text-2xl text-slate-900">From our work</h2>
-            </div>
-            <a
-              href="/figures"
-              class="group inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary-700 transition-colors hover:text-accent-600"
-            >
-              All figures
-              <span
-                class="transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              >
-                &rarr;
-              </span>
-            </a>
-          </div>
-          <div class="grid gap-5 sm:grid-cols-3">
-            {strip.map(({ figure, paper }) => (
-              <a
-                href="/figures"
-                class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md"
-              >
-                <div class="overflow-hidden bg-slate-50">
-                  <Image
-                    src={figure.data.image}
-                    alt={figure.data.caption}
-                    widths={[400, 800]}
-                    sizes="(min-width: 640px) 30vw, 90vw"
-                    class="aspect-[4/3] w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div class="flex flex-1 flex-col border-t border-slate-100 p-4">
-                  {paper && (
-                    <p class="text-xs font-medium text-slate-600">
-                      {paper.data.journal && <span>{paper.data.journal}</span>}
-                      {paper.data.journal && " · "}
-                      {paper.data.year}
-                    </p>
-                  )}
-                  <h3 class="mt-1 line-clamp-3 font-serif text-base leading-snug text-slate-900 group-hover:text-primary-700">
-                    {paper ? paper.data.title : figure.data.caption}
-                  </h3>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-    )
-  }
-
 
   <!-- Research themes -->
   <section class="container-page py-16">
@@ -269,3 +203,26 @@ const themes = [
     </div>
   </section>
 </BaseLayout>
+
+<style>
+.bi-hero{overflow:hidden;background:radial-gradient(ellipse at 75% 55%,#104c66 0%,transparent 48%),linear-gradient(115deg,#061831,#0b2548 65%,#06233a);color:white}
+.bi-inner{display:grid;grid-template-columns:54% 46%;align-items:center;position:relative}
+.bi-copy{position:relative;z-index:1;padding:clamp(55px,6vw,88px) 0}
+.bi-school{margin:0;color:#78e4da;font-size:12px;line-height:1.65;font-weight:650;letter-spacing:.115em;text-transform:uppercase}
+.bi-copy h1{margin:23px 0;color:white;font:normal clamp(50px,5.2vw,78px)/1.04 Georgia,serif;letter-spacing:-.035em;max-width:13ch}
+.bi-description{margin:0;max-width:545px;font-size:17px;line-height:1.7;color:#d6e5f1}
+.bi-art{display:block;width:115%;margin-left:-6%;height:auto;pointer-events:none;mask-image:radial-gradient(ellipse closest-side,#000 86%,transparent 100%)}
+.bi-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.bi-links a{display:inline-flex;align-items:center;gap:14px;padding:12px 19px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.5;text-decoration:none;border:1px solid #90acc2;color:white}
+.bi-links a:first-child{background:#74e5d7;color:#09243c;border-color:transparent}
+.bi-links a:hover,.bi-links a:focus-visible{background:white;color:#09243c}
+@media(max-width:820px){
+.bi-inner{display:block}
+.bi-copy{padding:48px 0 44px}
+.bi-copy h1{font-size:clamp(34px,10.7vw,60px)}
+.bi-school{max-width:32ch;font-size:11px}
+.bi-description{font-size:16px}
+.bi-art{position:absolute;width:480px;right:-210px;top:-70px;opacity:.16}
+.bi-links a{padding:11px 13px;font-size:13px;gap:6px}
+}
+</style>
