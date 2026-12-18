@@ -4,22 +4,174 @@ interface Props {
   title: string;
   lead?: string;
 }
-const { eyebrow, title, lead } = Astro.props;
----
-
-<header class="bg-gradient-to-b from-primary-50 to-white">
-  <div class="container-page py-14 sm:py-20">
-    {
-      eyebrow && (
-        <p class="text-sm font-semibold tracking-wide text-accent-600 uppercase">
-          {eyebrow}
-        </p>
-      )
+const { eyebrow, title, lead: originalLead } = Astro.props;
+const summaries: Record<string,string> = {
+  People: "Meet the researchers behind our work in bioinformatics and biomedical data science.",
+  Research: "We connect molecular profiles with clinical data to study disease mechanisms and identify candidate biomarkers.",
+  Publications: "Explore our studies in multi-omics, machine learning and clinical research.",
+  "Lab Life": "Conferences, shared milestones and everyday moments in the lab.",
+  Contact: "Get in touch about research collaborations, training opportunities or visiting the lab."
+};
+const lead = summaries[title] ?? originalLead;
+// Static decorative diagrams, generated from synthetic coordinates.
+const artwork = (() => {
+  let seed=831;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  const {sin,cos,PI,exp}=Math, tau=2*PI;
+  const mint='#5cf5dc', ice='#66caff', lilac='#b1a1ff', rose='#ff97be', gold='#ffce95';
+  const pal=[mint,ice,lilac,rose,gold];
+  const pt=(x=0,y=0)=>x.toFixed(1)+' '+y.toFixed(1);
+  let svg='<defs>';
+  for (const c of pal) {
+    svg+='<radialGradient id="halo'+c.slice(1)+'"><stop stop-color="'+c+'"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".36"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
+  }
+  svg+='<linearGradient id="biFlow"><stop stop-color="#7b87fd"/><stop offset=".45" stop-color="#49e6f5"/><stop offset=".72" stop-color="#73ffe4"/><stop offset="1" stop-color="#ffe4ae"/></linearGradient></defs>';
+  const line=(d='',c=ice,a=.5,w=1,fill='none')=>{svg+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+a.toFixed(2)+'" fill="'+fill+'"/>'};
+  const dot=(x=0,y=0,r=1,c=ice,a=1)=>{svg+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+c+'" opacity="'+a.toFixed(2)+'"/>'};
+  const halo=(x=0,y=0,r=1,c=mint,a=.5)=>dot(x,y,r,'url(#halo'+c.slice(1)+')',a);
+  const spark=(x=0,y=0,r=2,c=mint)=>{
+    halo(x,y,r*6,c,.76);dot(x,y,r,c);dot(x-r*.2,y-r*.2,r*.52,'white',.88);
+  };
+  const flow='url(#biFlow)';
+  for(let i=0;i<145;i++)dot(rand()*760,rand()*340,rand()+.3,ice,rand()*.43);
+  for(let x=40;x<760;x+=40)for(let y=10;y<340;y+=40)
+    line('M'+pt(x-2,y)+'h4m-2 -2v4',ice,.23,.7);
+  if(title==='People'){
+    const hubs=[[213,184,65],[320,89,53],[408,218,70],[512,122,72],[627,228,55],[666,52,47]];
+    const nodes=hubs.flatMap(([x,y,r],i)=>Array.from({length:19},(_,k)=>{
+      const t=k*2.4,d=r*Math.sqrt(k/16);
+      return [x+cos(t)*d,y+sin(t)*d,i,k];
+    }));
+    for(const [i,[x,y,g]] of nodes.entries()){
+      nodes.slice(i+1).forEach(([u,v,h])=>{
+        const d=Math.hypot(x-u,y-v);
+        if(d<54 || (h!==g && d<174 && rand()<.09))
+          line('M'+pt(x,y)+'L'+pt(u,v),g===h?pal[g%5]:ice,d<54?.37:.21,.8);
+      });
     }
-    <div
-      class:list={["h-0.5 w-12 rounded-full bg-accent-500", eyebrow ? "mt-4" : ""]}
-    />
-    <h1 class="mt-4 text-4xl font-semibold text-slate-900 sm:text-5xl">{title}</h1>
-    {lead && <p class="mt-5 max-w-2xl text-lg text-slate-600">{lead}</p>}
+    for(const [x,y,g,k] of nodes){
+      const c=pal[g%5];
+      if(k===0){halo(x,y,80,c,.24);spark(x,y,7,c)}
+      else if(k%4===0)spark(x,y,3.4,c);
+      else dot(x,y,rand()*2.2+1,c,.93);
+    }
+  }else if(title==='Research'){
+    const x0=427;
+    for(let k=2;k>=0;k--){
+      const y0=94+k*76,c=[mint,ice,lilac][k];
+      const pos=(u=0,v=0)=>pt(x0+(u-v)*13,y0+(u+v-16)*4.25);
+      const side='M'+pos(0,0)+'L'+pos(16,0)+'L'+pos(16,16)+'L'+pos(0,16)+'Z';
+      line(side,c,.92,1.4,'#0a2746');
+      for(let i=0;i<=16;i++){
+        line('M'+pos(i,0)+'L'+pos(i,16)+'M'+pos(0,i)+'L'+pos(16,i),c,.26,.7);
+      }
+      if(k===2){
+        for(let u=0;u<16;u++)for(let v=0;v<16;v++)
+          line('M'+pos(u+.1,v+.1)+'l10.4 3.4 -10.4 3.4 -10.4 -3.4Z','none',.18+rand()*.78,0,pal[(u+Math.floor(v/4))%5]);
+      }else if(k===1){
+        for(let i=1;i<16;i++){
+          let d='M'+pos(i,0);
+          for(let j=1;j<=16;j++)d+='L'+pt(x0+(i-j)*13,y0+(i+j-16)*4.25-rand()*24);
+          line(d,i%3?ice:rose,.86,1.5);
+        }
+      }else{
+        const a=Array.from({length:34},()=>[rand()*14+1,rand()*14+1]);
+        for(const [u,v] of a){
+          for(const [i,j] of a)if(i>u&&Math.hypot(i-u,j-v)<4.4)line('M'+pos(u,v)+'L'+pos(i,j),mint,.53);
+          spark(x0+(u-v)*13,y0+(u+v-16)*4.25,rand()*2.5+1.3,rand()>.73?gold:mint);
+        }
+      }
+      for(const dir of [-1,1]){
+        const x=x0+dir*208;
+        line('M'+pt(x,y0)+'h'+dir*39+'l'+dir*28+' -24h'+dir*55,c,.67);
+        spark(x,y0,3,c);dot(x+dir*122,y0-24,2.4,c);
+      }
+    }
+  }else if(title==='Publications'){
+    for(let i=0;i<39;i++){
+      let d='';
+      for(let j=0;j<=100;j++){
+        const x=100+j*5.45+i*2.7;
+        const peak=(a=0,b=1)=>exp(-(((j-a)/b)**2));
+        const y=134+i*4.5-peak(28+sin(i*.16)*8,7)*62-peak(53+cos(i*.17)*6,5)*(95+sin(i*.27)*28)-peak(74+sin(i*.19)*6,6)*68+5*sin(j*.42+i*.25)+rand()*3;
+        d+=(j?'L':'M')+pt(x,y);
+      }
+      line(d+'v16l-545 0Z','none',.82,0,'#092c46');
+      line(d,i%9===0?gold:flow,.9,1.35);
+    }
+  }else if(title==='Lab Life'){
+    const cells=[[185,110,58],[267,212,64],[354,93,76],[461,214,88],[553,67,51],[627,159,65],[596,277,37],[722,246,53],[130,266,38]];
+    cells.forEach(([x,y,r],k)=>{
+      const c=pal[[1,2,0,1,3,2,0,1,0][k]];
+      halo(x,y,r*1.6,c,.32);
+      for(let j=0;j<12;j++){
+        let d='';
+        for(let i=0;i<=68;i++){
+          const a=i*tau/68,b=r*(.88+.087*sin(a*3+k+j*.09)+.043*cos(a*5+j*.2)+j*.005);
+          d+=(i?'L':'M')+pt(x+cos(a)*b,y+sin(a)*b);
+        }
+        line(d,c,j===6?.95:.22,j===6?1.6:.8);
+      }
+      halo(x-r*.1,y+r*.09,r*.58,c,.94);
+      for(let i=0;i<90;i++){
+        const a=rand()*tau,b=r*(i<40?.32:.8)*Math.sqrt(rand());
+        dot(x+cos(a)*b,y+sin(a)*b,rand()*1.45+.35,c,rand()*.77+.16);
+      }
+      spark(x-r*.2,y+r*.15,3.1,c);
+    });
+  }else{
+    const X=438,Y=325,R=239;
+    halo(X,Y,330,ice,.34);
+    svg+='<g transform="rotate(-19 438 325)">';
+    for(let i=-8;i<=8;i++){
+      let d='',q='';
+      const a=i*PI/18;
+      for(let j=-36;j<=36;j++){
+        const b=j*PI/72;
+        d+=(j===-36?'M':'L')+pt(X+R*sin(a)*cos(b),Y+R*sin(b));
+        q+=(j===-36?'M':'L')+pt(X+R*cos(a)*sin(b),Y+R*sin(a));
+      }
+      line(d,ice,.32,.85);line(q,ice,.32,.85);
+    }
+    for(let i=0;i<1700;i++){
+      const a=rand()*tau,r=R*Math.sqrt(rand()),x=cos(a)*r,y=sin(a)*r;
+      if(sin(x*.045)+cos(y*.052)+sin((x+y)*.024)>.35)dot(X+x,Y+y,1.35,mint,.72);
+    }
+    svg+='</g>';
+    line('M199 325A239 239 0 0 1 677 325',mint,.9,1.7);
+    for(const [i,[x,y,h]] of [[166,233,18],[276,245,112],[377,132,0],[593,202,25],[701,152,30],[567,300,182]].entries()){
+      line('M487 165Q'+pt((487+x)/2,h)+' '+pt(x,y),pal[i%5],.85,1.4);
+      spark(x,y,4,pal[i%5]);
+    }
+    spark(487,165,7,mint);
+  }
+  return svg;
+})();
+---
+<header class="lab-banner">
+  <div class="container-page lab-frame">
+    <div class="lab-text">
+      {eyebrow && <p class="lab-kicker">{eyebrow}</p>}
+      <h1>{title}</h1>
+      {lead && <p class="lab-lead">{lead}</p>}
+    </div>
+    <svg class="lab-motif" viewBox="0 0 760 340" aria-hidden="true" focusable="false" set:html={artwork}></svg>
   </div>
 </header>
+<style>
+.lab-banner{background:radial-gradient(ellipse at 78% 50%,#114862 0,transparent 51%),linear-gradient(110deg,#061831,#0b2548 72%,#06233a);color:#fff;overflow:hidden}
+.lab-frame{position:relative;display:flex;align-items:center;min-height:284px}
+.lab-text{width:51%;position:relative;z-index:1;padding:42px 0}
+.lab-kicker{margin:0;display:flex;align-items:center;gap:12px;font:650 12px/1.5 var(--font-sans,Arial,sans-serif);text-transform:uppercase;letter-spacing:.14em;color:#7ee8db}
+.lab-kicker:before{content:"";height:2px;width:32px;background:currentColor}
+.lab-banner h1{color:white;margin:15px 0 0;font-family:var(--font-serif,Georgia,serif);font-size:clamp(42px,4.5vw,62px);font-weight:500;line-height:1.07;letter-spacing:-.035em}
+.lab-lead{margin:14px 0 0;max-width:520px;color:#d6e5f1;font-size:clamp(16px,1.35vw,18px);line-height:1.58}
+.lab-motif{position:absolute;right:-6%;width:60%;top:50%;transform:translateY(-50%);height:auto;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 27%,#000 86%,transparent)}
+@media(max-width:760px){
+.lab-frame{min-height:210px}
+.lab-text{padding:32px 0;width:100%}
+.lab-lead{font-size:15px;max-width:95%}
+.lab-motif{right:-200px;width:530px;opacity:.28;mask-image:linear-gradient(90deg,transparent 18%,#000 82%)}
+.lab-banner h1{font-size:clamp(36px,9vw,44px)}
+}
+</style>
