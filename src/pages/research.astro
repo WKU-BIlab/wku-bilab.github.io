@@ -1,10 +1,11 @@
 ---
+import PageHeader from "../components/PageHeader.astro";
 import BaseLayout from "../components/BaseLayout.astro";
 ---
 <BaseLayout title="Research" description="Multi-omics, machine learning, cross-study transcriptomics and biomarker discovery at Wonkwang University School of Medicine.">
-<div class="wku"><header class="lead"><div class="inner"><h1>Research</h1>
-<p>How do molecular changes appear in tissues and across populations? We connect molecular profiles and clinical measurements to study disease and identify candidate biomarkers.</p>
-<nav aria-label="Research areas"><a href="#multi-omics">Multi-omics ↓</a> <a href="#ai">Artificial intelligence ↓</a> <a href="#big-data">Biomedical big data ↓</a> <a href="#biomarkers">Biomarker discovery ↓</a></nav></div></header><div class="inner">
+<PageHeader title="Research" eyebrow="What we study" lead="We combine molecular profiles and clinical data to study disease mechanisms and identify candidate biomarkers." />
+<div class="wku"><div class="inner">
+<nav aria-label="Research areas"><a href="#multi-omics">Multi-omics ↓</a> <a href="#ai">Artificial intelligence ↓</a> <a href="#big-data">Biomedical big data ↓</a> <a href="#biomarkers">Biomarker discovery ↓</a></nav>
 <section id="multi-omics">
   <div>
     <h2>Integrative Multi-omics</h2>
@@ -84,12 +85,10 @@ import BaseLayout from "../components/BaseLayout.astro";
 .wku *{box-sizing:border-box}
 .wku :is(h1,h2,p,figure){margin:0}
 .wku .inner{width:min(1140px,90%);margin:auto}
-.wku .lead{background:linear-gradient(120deg,#edf6fd,#f8fafd);padding:clamp(40px,5vw,72px) 0 0}
 .wku h1,.wku h2{font-family:var(--font-serif,Georgia,serif);font-weight:500;line-height:1.09;letter-spacing:-.035em;text-wrap:balance}
 .wku h1{font-size:clamp(52px,6vw,82px)}
 .wku h2{font-size:clamp(32px,3.35vw,49px);margin-bottom:22px}
-.wku .lead p{max-width:760px;margin-top:16px;font-size:clamp(17px,1.6vw,21px);color:#3c556a;line-height:1.55}
-.wku nav{display:flex;flex-wrap:wrap;column-gap:28px;row-gap:8px;border-top:1px solid #cbddea;padding:18px 0;margin-top:32px}
+.wku nav{display:flex;flex-wrap:wrap;column-gap:28px;row-gap:8px;border-bottom:1px solid #cbddea;padding:20px 0;margin-top:0}
 .wku a{color:#124d80;text-decoration:none}
 .wku a:hover{text-decoration:underline;text-underline-offset:4px}
 .wku nav a,.wku .all{font-size:15px;font-weight:600}
