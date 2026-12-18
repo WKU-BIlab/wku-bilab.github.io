@@ -96,6 +96,37 @@ const artwork = (() => {
         spark(x,y0,3,c);dot(x+dir*122,y0-24,2.4,c);
       }
     }
+  }else if(title==='Lab Life'){
+    const navy='#09213d',blue='#103753';
+    const box=(x=0,y=0,w=0,h=0,c=ice,f=navy,r=4)=>
+      {svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" stroke="'+c+'" stroke-width="2" fill="'+f+'"/>'};
+    const group=(x=0,y=0,s=1,a=0)=>{svg+='<g transform="translate('+pt(x,y)+') rotate('+a+') scale('+s+')">'};
+    const end=()=>{svg+='</g>'};
+    const star=(x=0,y=0,r=5,c=gold)=>{
+      halo(x,y,3*r,c,.46);
+      line('M'+pt(x,y-r)+'l'+pt(r*.22,r*.78)+' '+pt(r*.78,r*.22)+' '+pt(-r*.78,r*.22)+' '+pt(-r*.22,r*.78)+' '+pt(-r*.22,-r*.78)+' '+pt(-r*.78,-r*.22)+' '+pt(r*.78,-r*.22)+'Z',c,.95,.5,c);
+    };
+    for(let i=0;i<25;i++)star(154+rand()*546,24+rand()*203,2+rand()*5,pal[i%5]);
+
+    // Tree of shared growth
+    line('M193 287Q430 260 662 287',flow,1,2);
+    for(let i=0;i<39;i++){
+      const x=429+sin(i*2.4)*Math.sqrt(i/39)*211;
+      const y=134+cos(i*2.4)*Math.sqrt(i/39)*78;
+      const c=pal[i%5];
+      line('M'+pt(428+10*sin(i),278)+'C'+pt(428,170)+' '+pt(x,214)+' '+pt(x,y),c,.56,1.65);
+      for(let j=0;j<5;j++){
+        const a=j*tau/5+i,u=x+cos(a)*22,v=y+sin(a)*16;
+        line('M'+pt(x,y)+'L'+pt(u,v),c,.68,1);
+        group(u,v,.85,a*57);line('M0 0Q8 -12 22 0Q8 11 0 0',c,.93,1,c);end();
+      }
+      spark(x,y,2.8,c);
+    }
+    for(let i=0;i<17;i++){
+      const x=428+rand()*258-129;
+      line('M428 265Q'+pt(427,286)+' '+pt(x,301+rand()*16),pal[i%5],.65,1.3);
+    }
+
   }else if(title==='Publications'){
     // Journal pages
     for(const i of [-1,1,0]){
